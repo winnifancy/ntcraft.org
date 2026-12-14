@@ -136,7 +136,8 @@ content:
       primary: slug
     fields:
       - name: slug
-        label: 短網址名稱（英文小寫、數字、-，例如 kc-line → ntcraft.org/go/kc-line）
+        label: 短網址名稱（活動-管道，英文小寫，例如 kc-nitfb → ntcraft.org/go/kc-nitfb）
+        description: 存檔後約 1～2 分鐘，打開 https://ntcraft.org/go/ 按「複製文案＋連結」就能直接發。
         type: string
         required: true
       - name: news
@@ -149,18 +150,30 @@ content:
           value: "{path}"
           label: "{title}"
       - name: channel
-        label: 要發到哪裡
+        label: 發給誰（要發到哪裡）
         type: select
         required: true
         options:
-          values: [協會 FB 粉絲團, 泥田村 FB 粉絲團, 協會會員 LINE 群組, 泥田村 LINE／好友分享, 協會 LINE／好友分享]
+          values:
+            - 泥田村｜LINE 官方帳號
+            - 泥田村｜FB 粉絲團
+            - 協會｜會員 LINE 群組（只有會員）
+            - 協會｜FB 粉絲團（公開）
+            - 個人 LINE｜傳給朋友
+            - FB 社團（在地／手作社團）
+            - 老師幫忙分享
+            - 海報 QR Code
       - name: campaign
         label: 活動代碼（英文小寫＋年份，例如 kaichun2027；同一個活動都用同一個）
         type: string
         required: true
+      - name: post
+        label: 發文文案（連結的位置寫 {連結}，系統會自動換成這筆的短網址；沒寫就自動加在最後）
+        type: text
       - name: note
         label: 備註（自己看的，可留空）
         type: string
+
   - name: site
     label: 網站設定（選單、頁首按鈕、頁尾）
     type: file
