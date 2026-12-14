@@ -124,7 +124,43 @@ content:
         label: 顯示的老師姓名
         type: string
         required: true
-
+  - name: links
+    label: 短網址（LINE／FB 發文用）
+    type: collection
+    path: _links
+    filename: "{year}{month}{day}-{hour}{minute}{second}.md"
+    format: yaml-frontmatter
+    view:
+      fields: [slug, channel, campaign]
+      search: [slug, campaign]
+      primary: slug
+    fields:
+      - name: slug
+        label: 短網址名稱（英文小寫、數字、-，例如 kc-line → ntcraft.org/go/kc-line）
+        type: string
+        required: true
+      - name: news
+        label: 課程（從官網課程中選）
+        type: reference
+        required: true
+        options:
+          collection: news
+          search: title
+          value: "{path}"
+          label: "{title}"
+      - name: channel
+        label: 要發到哪裡
+        type: select
+        required: true
+        options:
+          values: [協會 FB 粉絲團, 泥田村 FB 粉絲團, 協會會員 LINE 群組, 泥田村 LINE／好友分享, 協會 LINE／好友分享]
+      - name: campaign
+        label: 活動代碼（英文小寫＋年份，例如 kaichun2027；同一個活動都用同一個）
+        type: string
+        required: true
+      - name: note
+        label: 備註（自己看的，可留空）
+        type: string
   - name: site
     label: 網站設定（選單、頁首按鈕、頁尾）
     type: file
