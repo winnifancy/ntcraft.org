@@ -7,19 +7,14 @@
   - 給 LINE、FB 讀取：顯示課程的標題、海報、簡介，產生預覽卡片
   - 給人點擊：立刻轉到課程頁，並帶上追蹤標記（utm），GA 才分得出是哪個管道來的
   短網址在 Pages CMS 後台「短網址」新增，不用改這個檔案。
+  「發給誰」對應的追蹤碼在 _data/go_channels.yml。
 {% endcomment %}
 {% assign news_key = page.news | split: "/" | last | remove: ".md" %}
 {% assign path = "/news/" | append: news_key | append: "/" %}
 {% assign n = site.news | where_exp: "d", "d.url == path" | first %}
-{% case page.channel %}
-  {% when "協會 FB 粉絲團" %}{% assign src = "facebook" %}{% assign utm_c = "ntcraft" %}
-  {% when "泥田村 FB 粉絲團" %}{% assign src = "facebook" %}{% assign utm_c = "nitiancun" %}
-  {% when "協會會員 LINE 群組" %}{% assign src = "line" %}{% assign utm_c = "member" %}
-  {% when "泥田村 LINE／好友分享" %}{% assign src = "line" %}{% assign utm_c = "nitiancun_line" %}
-  {% when "協會 LINE／好友分享" %}{% assign src = "line" %}{% assign utm_c = "ntcraft_line" %}
-  {% else %}{% assign src = "other" %}{% assign utm_c = "other" %}
-{% endcase %}
-{% assign utm = "utm_source=" | append: src | append: "&utm_medium=social&utm_campaign=" | append: page.campaign | append: "&utm_content=" | append: utm_c %}
+{% assign ch = site.data.go_channels | where: "label", page.channel | first %}
+{% assign src = ch.source | default: "other" %}{% assign med = ch.medium | default: "social" %}{% assign utm_c = ch.content | default: "other" %}
+{% assign utm = "utm_source=" | append: src | append: "&utm_medium=" | append: med | append: "&utm_campaign=" | append: page.campaign | append: "&utm_content=" | append: utm_c %}
 {% assign dest = path | prepend: site.url | append: "?" | append: utm %}
 {% assign desc = n.summary | default: n.content | strip_html | strip_newlines | truncate: 120 %}
 {% assign img = n.poster | default: '/assets/images/logo.png' %}

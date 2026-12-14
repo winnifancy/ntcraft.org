@@ -1,0 +1,35 @@
+# 短網址「發給誰」對照表
+# label 要和 .pages.yml 裡「發給誰」的選項一字不差
+# source / medium / content 會變成網址上的追蹤碼（utm），GA 用來分辨管道
+- label: 泥田村｜LINE 官方帳號
+  source: line
+  medium: social
+  content: nitiancun_line
+- label: 泥田村｜FB 粉絲團
+  source: facebook
+  medium: social
+  content: nitiancun
+- label: 協會｜會員 LINE 群組（只有會員）
+  source: line
+  medium: social
+  content: member
+- label: 協會｜FB 粉絲團（公開）
+  source: facebook
+  medium: social
+  content: ntcraft
+- label: 個人 LINE｜傳給朋友
+  source: line
+  medium: social
+  content: friend
+- label: FB 社團（在地／手作社團）
+  source: facebook
+  medium: social
+  content: fb_group
+- label: 老師幫忙分享
+  source: teacher
+  medium: referral
+  content: teacher
+- label: 海報 QR Code
+  source: poster
+  medium: qrcode
+  content: poster
