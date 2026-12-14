@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="UTF-8">
+{% comment %}
+  短網址轉址頁（ntcraft.org/go/名稱）
+  - 給 LINE、FB 讀取：顯示課程的標題、海報、簡介，產生預覽卡片
+  - 給人點擊：立刻轉到課程頁，並帶上追蹤標記（utm），GA 才分得出是哪個管道來的
+  短網址在 Pages CMS 後台「短網址」新增，不用改這個檔案。
+{% endcomment %}
+{% assign news_key = page.news | split: "/" | last | remove: ".md" %}
+{% assign path = "/news/" | append: news_key | append: "/" %}
+{% assign n = site.news | where_exp: "d", "d.url == path" | first %}
+{% case page.channel %}
+  {% when "協會 FB 粉絲團" %}{% assign src = "facebook" %}{% assign utm_c = "ntcraft" %}
+  {% when "泥田村 FB 粉絲團" %}{% assign src = "facebook" %}{% assign utm_c = "nitiancun" %}
+  {% when "協會會員 LINE 群組" %}{% assign src = "line" %}{% assign utm_c = "member" %}
+  {% when "泥田村 LINE／好友分享" %}{% assign src = "line" %}{% assign utm_c = "nitiancun_line" %}
+  {% when "協會 LINE／好友分享" %}{% assign src = "line" %}{% assign utm_c = "ntcraft_line" %}
+  {% else %}{% assign src = "other" %}{% assign utm_c = "other" %}
+{% endcase %}
+{% assign utm = "utm_source=" | append: src | append: "&utm_medium=social&utm_campaign=" | append: page.campaign | append: "&utm_content=" | append: utm_c %}
+{% assign dest = path | prepend: site.url | append: "?" | append: utm %}
+{% assign desc = n.summary | default: n.content | strip_html | strip_newlines | truncate: 120 %}
+{% assign img = n.poster | default: '/assets/images/logo.png' %}
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex">
+  <title>{{ n.title }}｜南投縣手工藝發展協會</title>
+  <meta name="description" content="{{ desc | strip_newlines | escape }}">
+  <link rel="canonical" href="{{ path | prepend: site.url }}">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="社團法人南投縣手工藝發展協會">
+  <meta property="og:title" content="{{ n.title | escape }}">
+  <meta property="og:description" content="{{ desc | strip_newlines | escape }}">
+  <meta property="og:url" content="{{ page.url | prepend: site.url }}">
+  <meta property="og:image" content="{{ img | prepend: site.url }}">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta http-equiv="refresh" content="0; url={{ dest | escape }}">
+  <script>location.replace({{ dest | jsonify }});</script>
+</head>
+<body>
+  <p>正在前往課程頁面…若沒有自動跳轉，請<a href="{{ dest | escape }}">點這裡</a>。</p>
+</body>
+</html>
