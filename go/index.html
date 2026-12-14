@@ -10,83 +10,99 @@ title: 短網址一覽
   <title>短網址一覽｜南投縣手工藝發展協會</title>
 {% comment %}
   短網址一覽（ntcraft.org/go/）
-  在 Pages CMS 後台「短網址」新增一筆，這裡就會自動產生完整網址，按「複製」直接貼到 LINE、FB。
-  最新新增的排在最上面。
+  依「發給誰」分組。每筆有文案的，按「複製文案＋連結」就能直接貼去發文。
+  文案裡的 {連結} 會自動換成這筆的短網址，所以連結不會貼錯。
+  「發給誰」的分組和順序在 _data/go_channels.yml。
 {% endcomment %}
   <style>
     *{box-sizing:border-box}
     body{font-family:system-ui,-apple-system,"PingFang TC","Noto Sans TC",sans-serif;margin:0;padding:20px;color:#222;background:#f6f5f2}
     .wrap{max-width:760px;margin:0 auto}
     h1{font-size:22px;margin:0 0 6px}
-    p.note{color:#666;font-size:14px;margin:0 0 18px;line-height:1.6}
+    h2{font-size:17px;margin:28px 0 10px;padding-left:10px;border-left:5px solid #3d6b35}
+    p.note{color:#666;font-size:14px;margin:0 0 8px;line-height:1.6}
     .card{background:#fff;border:1px solid #e3e0da;border-radius:12px;padding:16px;margin-bottom:14px}
     .title{font-weight:700;font-size:16px;margin-bottom:4px}
     .meta{font-size:13px;color:#666;margin-bottom:12px}
-    .tag{display:inline-block;background:#eef3ec;color:#3d6b35;border-radius:999px;padding:2px 10px;margin-right:6px}
     .row{display:flex;gap:8px;align-items:center;margin-bottom:8px}
     .label{font-size:12px;color:#888;width:64px;flex:none}
     .url{flex:1;min-width:0;font-family:ui-monospace,Menlo,monospace;font-size:14px;background:#f6f6f6;border:1px solid #e5e5e5;border-radius:8px;padding:8px 10px;overflow-wrap:anywhere}
     .url.long{font-size:12px;color:#555}
+    pre.post{white-space:pre-wrap;font-family:inherit;font-size:14px;line-height:1.6;background:#fbfaf7;border:1px dashed #d9d4c9;border-radius:8px;padding:12px;margin:0 0 10px;max-height:260px;overflow:auto}
     button{flex:none;font-size:14px;padding:8px 14px;border-radius:8px;border:0;background:#3d6b35;color:#fff;cursor:pointer}
+    button.big{width:100%;font-size:16px;padding:12px;margin-bottom:12px}
     button.sub{background:#fff;color:#3d6b35;border:1px solid #3d6b35}
     button.done{background:#888;border-color:#888;color:#fff}
-    .hint{font-size:12px;color:#888;margin-top:4px}
-    .empty{color:#888}
+    .empty{color:#888;font-size:14px}
   </style>
 </head>
 <body>
 <div class="wrap">
   <h1>短網址一覽</h1>
-  <p class="note">在 Pages CMS 後台「短網址」新增並存檔，約 1～2 分鐘後會出現在這裡（重新整理頁面）。<br>
-  按綠色「複製」，直接貼到 LINE 或 FB 就好。這一頁不會出現在搜尋結果。</p>
+  <p class="note">在 Pages CMS 後台「短網址」新增並存檔，約 1～2 分鐘後重新整理這頁就會出現。<br>
+  依「發給誰」分組，要發哪裡就找哪一組，按綠色大按鈕「複製文案＋連結」直接貼上發文。這一頁不會出現在搜尋結果。</p>
 
-  {% assign links = site.links | sort: "path" | reverse %}
-  {% if links.size == 0 %}<p class="empty">目前還沒有短網址。</p>{% endif %}
-  {% for l in links %}
-    {% assign news_key = l.news | split: "/" | last | remove: ".md" %}
-    {% assign path = "/news/" | append: news_key | append: "/" %}
-    {% assign n = site.news | where_exp: "d", "d.url == path" | first %}
-    {% case l.channel %}
-      {% when "協會 FB 粉絲團" %}{% assign src = "facebook" %}{% assign content = "ntcraft" %}
-      {% when "泥田村 FB 粉絲團" %}{% assign src = "facebook" %}{% assign content = "nitiancun" %}
-      {% when "協會會員 LINE 群組" %}{% assign src = "line" %}{% assign content = "member" %}
-      {% when "泥田村 LINE／好友分享" %}{% assign src = "line" %}{% assign content = "nitiancun_line" %}
-      {% when "協會 LINE／好友分享" %}{% assign src = "line" %}{% assign content = "ntcraft_line" %}
-      {% else %}{% assign src = "other" %}{% assign content = "other" %}
-    {% endcase %}
-    {% assign short = l.url | prepend: site.url %}
-    {% assign full = path | prepend: site.url | append: "?utm_source=" | append: src | append: "&utm_medium=social&utm_campaign=" | append: l.campaign | append: "&utm_content=" | append: content %}
+  {% assign all = site.links | sort: "path" | reverse %}
+  {% assign idx = 0 %}
+  {% for ch in site.data.go_channels %}
+    {% assign group = all | where: "channel", ch.label %}
+    {% if group.size > 0 %}
+  <h2>{{ ch.label }}</h2>
+      {% for l in group %}
+        {% assign idx = idx | plus: 1 %}
+        {% assign news_key = l.news | split: "/" | last | remove: ".md" %}
+        {% assign path = "/news/" | append: news_key | append: "/" %}
+        {% assign n = site.news | where_exp: "d", "d.url == path" | first %}
+        {% assign short = l.url | prepend: site.url %}
+        {% assign full = path | prepend: site.url | append: "?utm_source=" | append: ch.source | append: "&utm_medium=" | append: ch.medium | append: "&utm_campaign=" | append: l.campaign | append: "&utm_content=" | append: ch.content %}
   <div class="card">
     <div class="title">{{ n.title | default: "（找不到課程，請回後台檢查「課程」欄位）" }}</div>
-    <div class="meta"><span class="tag">{{ l.channel }}</span>活動代碼：{{ l.campaign }}{% if l.note and l.note != "" %}｜{{ l.note }}{% endif %}</div>
+    <div class="meta">短網址名稱：{{ l.slug }}｜活動代碼：{{ l.campaign }}{% if l.note and l.note != "" %}｜{{ l.note }}{% endif %}</div>
+        {% if l.post and l.post != "" %}
+          {% if l.post contains "{連結}" %}{% assign text = l.post | replace: "{連結}", short %}{% else %}{% capture text %}{{ l.post | strip }}
+
+{{ short }}{% endcapture %}{% endif %}
+    <pre class="post" id="post-{{ idx }}">{{ text | strip | escape }}</pre>
+    <button class="big" data-from="post-{{ idx }}">複製文案＋連結</button>
+        {% endif %}
     <div class="row">
       <span class="label">短網址</span>
-      <span class="url">{{ short }}</span>
-      <button data-copy="{{ short | escape }}">複製</button>
+      <span class="url" id="short-{{ idx }}">{{ short }}</span>
+      <button class="sub" data-from="short-{{ idx }}">複製</button>
     </div>
     <div class="row">
       <span class="label">完整網址</span>
-      <span class="url long">{{ full | escape }}</span>
-      <button class="sub" data-copy="{{ full | escape }}">複製</button>
+      <span class="url long" id="full-{{ idx }}">{{ full | escape }}</span>
+      <button class="sub" data-from="full-{{ idx }}">複製</button>
     </div>
-    <div class="hint">發文請用「短網址」，會有預覽卡片，也會自動帶追蹤碼。完整網址是備用。</div>
   </div>
+      {% endfor %}
+    {% endif %}
   {% endfor %}
+
+  {% assign known = site.data.go_channels | map: "label" %}
+  {% capture orphans %}{% for l in all %}{% unless known contains l.channel %}<li><code>{{ l.slug }}</code>（{{ l.channel | default: "沒選" }}）</li>{% endunless %}{% endfor %}{% endcapture %}
+  {% assign orphans = orphans | strip %}
+  {% if orphans != "" %}
+  <h2>⚠️ 「發給誰」需要重選</h2>
+  <p class="empty">這幾筆用的是舊選項，請回後台打開，重新選一次「發給誰」再存檔：</p>
+  <ul class="empty">{{ orphans }}</ul>
+  {% endif %}
+  {% if idx == 0 and orphans == "" %}<p class="empty">目前還沒有短網址。</p>{% endif %}
 </div>
 <script>
-document.querySelectorAll('button[data-copy]').forEach(function(btn){
+document.querySelectorAll('button[data-from]').forEach(function(btn){
   btn.addEventListener('click', function(){
-    var text = btn.getAttribute('data-copy');
-    var done = function(){ var t = btn.textContent; btn.textContent = '已複製 ✓'; btn.classList.add('done'); setTimeout(function(){ btn.textContent = t; btn.classList.remove('done'); }, 1800); };
-    if (navigator.clipboard && window.isSecureContext) {
-      navigator.clipboard.writeText(text).then(done, fallback);
-    } else { fallback(); }
+    var text = document.getElementById(btn.getAttribute('data-from')).textContent;
+    var label = btn.textContent;
+    var done = function(){ btn.textContent = '已複製 ✓'; btn.classList.add('done'); setTimeout(function(){ btn.textContent = label; btn.classList.remove('done'); }, 1800); };
     function fallback(){
       var ta = document.createElement('textarea'); ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
       document.body.appendChild(ta); ta.select();
       try { document.execCommand('copy'); done(); } catch(e) { prompt('請長按複製：', text); }
       document.body.removeChild(ta);
     }
+    if (navigator.clipboard && window.isSecureContext) { navigator.clipboard.writeText(text).then(done, fallback); } else { fallback(); }
   });
 });
 </script>
