@@ -1,0 +1,43 @@
+---
+title: 短網址一覽
+---
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex, nofollow">
+  <title>短網址一覽｜南投縣手工藝發展協會</title>
+  <style>
+    body{font-family:system-ui,-apple-system,"PingFang TC","Noto Sans TC",sans-serif;margin:24px;color:#222}
+    h1{font-size:22px}
+    p.note{color:#666;font-size:14px}
+    table{border-collapse:collapse;width:100%;font-size:14px}
+    th,td{border:1px solid #ddd;padding:8px;text-align:left;vertical-align:top}
+    th{background:#f3f3f3}
+    code{background:#f6f6f6;padding:2px 4px;border-radius:4px}
+    button{font-size:13px;padding:4px 10px;cursor:pointer}
+  </style>
+</head>
+<body>
+  <h1>短網址一覽</h1>
+  <p class="note">在 Pages CMS 後台「短網址」新增後，約 1～2 分鐘會出現在這裡。按「複製」就能貼到 LINE 或 FB。這一頁不會出現在搜尋結果。</p>
+  <table>
+    <tr><th>短網址</th><th>課程</th><th>發到哪裡</th><th>活動代碼</th><th>備註</th></tr>
+    {% assign links = site.links | sort: "slug" %}
+    {% for l in links %}
+    {% assign news_key = l.news | split: "/" | last | remove: ".md" %}
+    {% assign path = "/news/" | append: news_key | append: "/" %}
+    {% assign n = site.news | where_exp: "d", "d.url == path" | first %}
+    {% assign short = l.url | prepend: site.url %}
+    <tr>
+      <td><code>{{ short }}</code> <button onclick="navigator.clipboard.writeText('{{ short }}');this.textContent='已複製'">複製</button></td>
+      <td>{{ n.title | default: "（找不到課程，請檢查）" }}</td>
+      <td>{{ l.channel }}</td>
+      <td>{{ l.campaign }}</td>
+      <td>{{ l.note }}</td>
+    </tr>
+    {% endfor %}
+  </table>
+</body>
+</html>
