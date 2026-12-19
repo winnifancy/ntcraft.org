@@ -10,7 +10,8 @@ title: 短網址一覽
   <title>短網址一覽｜南投縣手工藝發展協會</title>
 {% comment %}
   短網址一覽（ntcraft.org/go/）
-  依「發給誰」分組。每筆有文案的，按「複製文案＋連結」就能直接貼去發文。
+  依「每一期活動」（活動代碼 campaign）分組，最新一期在最上面並自動展開；每期裡面再依「發給誰」分組。
+  每筆有文案的，按「複製文案＋連結」就能直接貼去發文。
   文案裡的 {連結} 會自動換成這筆的短網址，所以連結不會貼錯。
   「發給誰」的分組和順序在 _data/go_channels.yml。
 {% endcomment %}
@@ -34,50 +35,84 @@ title: 短網址一覽
     button.sub{background:#fff;color:#3d6b35;border:1px solid #3d6b35}
     button.done{background:#888;border-color:#888;color:#fff}
     .empty{color:#888;font-size:14px}
+    details.camp{background:#fff;border:1px solid #e3e0da;border-radius:14px;margin:0 0 16px;padding:0 16px}
+    details.camp>summary{list-style:none;cursor:pointer;padding:16px 0;display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center}
+    details.camp>summary::-webkit-details-marker{display:none}
+    details.camp>summary::before{content:"▸";color:#3d6b35;font-size:14px}
+    details.camp[open]>summary::before{content:"▾"}
+    .ctitle{font-weight:700;font-size:17px;flex:1;min-width:60%}
+    .cmeta{font-size:13px;color:#666;width:100%;padding-left:18px}
+    .status{font-size:12px;padding:3px 10px;border-radius:999px;background:#e7f1e4;color:#2f5a28;font-weight:700}
+    .status.ended{background:#eee;color:#777}
+    details.camp .card{background:#fcfbf8}
+    details.camp h2{margin-top:18px}
+    .toc{background:#fff;border:1px solid #e3e0da;border-radius:12px;padding:12px 16px;margin:14px 0 20px;font-size:14px;line-height:1.9}
+    .toc a{color:#3d6b35;text-decoration:none}
   </style>
 </head>
 <body>
 <div class="wrap">
   <h1>短網址一覽</h1>
   <p class="note">在 Pages CMS 後台「短網址」新增並存檔，約 1～2 分鐘後重新整理這頁就會出現。<br>
-  依「發給誰」分組，要發哪裡就找哪一組，按綠色大按鈕「複製文案＋連結」直接貼上發文。這一頁不會出現在搜尋結果。</p>
+  依「每一期活動」分組（最新的在最上面），點活動名稱可展開或收合；每期裡面再依「發給誰」分組，按綠色大按鈕「複製文案＋連結」直接貼上發文。這一頁不會出現在搜尋結果。</p>
 
   {% assign all = site.links | sort: "path" | reverse %}
+  {% assign camps = all | map: "campaign" | uniq %}
   {% assign idx = 0 %}
-  {% for ch in site.data.go_channels %}
-    {% assign group = all | where: "channel", ch.label %}
-    {% if group.size > 0 %}
-  <h2>{{ ch.label }}</h2>
-      {% for l in group %}
-        {% assign idx = idx | plus: 1 %}
-        {% assign news_key = l.news | split: "/" | last | remove: ".md" %}
-        {% assign path = "/news/" | append: news_key | append: "/" %}
-        {% assign n = site.news | where_exp: "d", "d.url == path" | first %}
-        {% assign short = l.url | prepend: site.url %}
-        {% assign full = path | prepend: site.url | append: "?utm_source=" | append: ch.source | append: "&utm_medium=" | append: ch.medium | append: "&utm_campaign=" | append: l.campaign | append: "&utm_content=" | append: ch.content %}
-  <div class="card">
-    <div class="title">{{ n.title | default: "（找不到課程，請回後台檢查「課程」欄位）" }}</div>
-    <div class="meta">短網址名稱：{{ l.slug }}｜活動代碼：{{ l.campaign }}{% if l.note and l.note != "" %}｜{{ l.note }}{% endif %}</div>
-        {% if l.post and l.post != "" %}
-          {% if l.post contains "{連結}" %}{% assign text = l.post | replace: "{連結}", short %}{% else %}{% capture text %}{{ l.post | strip }}
+  {% if camps.size > 1 %}
+  <div class="toc"><b>活動列表</b><br>
+    {% for camp in camps %}{% assign f = all | where: "campaign", camp | first %}{% assign fk = f.news | split: "/" | last | remove: ".md" %}{% assign fp = "/news/" | append: fk | append: "/" %}{% assign fn = site.news | where_exp: "d", "d.url == fp" | first %}
+    <a href="#camp-{{ camp }}">{{ fn.title | default: camp }}</a><br>{% endfor %}
+  </div>
+  {% endif %}
+  {% for camp in camps %}
+    {% assign cl = all | where: "campaign", camp %}
+    {% assign f = cl | first %}
+    {% assign fk = f.news | split: "/" | last | remove: ".md" %}
+    {% assign fp = "/news/" | append: fk | append: "/" %}
+    {% assign fn = site.news | where_exp: "d", "d.url == fp" | first %}
+  <details class="camp" id="camp-{{ camp }}" data-signup-end="{{ fn.signup_end | date: '%Y-%m-%d' }}"{% if forloop.first %} open{% endif %}>
+    <summary>
+      <span class="ctitle">{{ fn.title | default: camp }}</span>
+      <span class="status">報名中</span>
+      <span class="cmeta">活動代碼 {{ camp }}｜{{ cl.size }} 則短網址{% if fn.signup_end and fn.signup_end != "" %}｜報名至 {{ fn.signup_end | date: "%Y/%m/%d" }}{% endif %}</span>
+    </summary>
+    {% for ch in site.data.go_channels %}
+      {% assign group = cl | where: "channel", ch.label %}
+      {% if group.size > 0 %}
+    <h2>{{ ch.label }}</h2>
+        {% for l in group %}
+          {% assign idx = idx | plus: 1 %}
+          {% assign news_key = l.news | split: "/" | last | remove: ".md" %}
+          {% assign path = "/news/" | append: news_key | append: "/" %}
+          {% assign n = site.news | where_exp: "d", "d.url == path" | first %}
+          {% assign short = l.url | prepend: site.url %}
+          {% assign full = path | prepend: site.url | append: "?utm_source=" | append: ch.source | append: "&utm_medium=" | append: ch.medium | append: "&utm_campaign=" | append: l.campaign | append: "&utm_content=" | append: ch.content %}
+    <div class="card">
+      <div class="title">{{ n.title | default: "（找不到課程，請回後台檢查「課程」欄位）" }}</div>
+      <div class="meta">短網址名稱：{{ l.slug }}｜活動代碼：{{ l.campaign }}{% if l.note and l.note != "" %}｜{{ l.note }}{% endif %}</div>
+          {% if l.post and l.post != "" %}
+            {% if l.post contains "{連結}" %}{% assign text = l.post | replace: "{連結}", short %}{% else %}{% capture text %}{{ l.post | strip }}
 
 {{ short }}{% endcapture %}{% endif %}
-    <pre class="post" id="post-{{ idx }}">{{ text | strip | escape }}</pre>
-    <button class="big" data-from="post-{{ idx }}">複製文案＋連結</button>
-        {% endif %}
-    <div class="row">
-      <span class="label">短網址</span>
-      <span class="url" id="short-{{ idx }}">{{ short }}</span>
-      <button class="sub" data-from="short-{{ idx }}">複製</button>
+      <pre class="post" id="post-{{ idx }}">{{ text | strip | escape }}</pre>
+      <button class="big" data-from="post-{{ idx }}">複製文案＋連結</button>
+          {% endif %}
+      <div class="row">
+        <span class="label">短網址</span>
+        <span class="url" id="short-{{ idx }}">{{ short }}</span>
+        <button class="sub" data-from="short-{{ idx }}">複製</button>
+      </div>
+      <div class="row">
+        <span class="label">完整網址</span>
+        <span class="url long" id="full-{{ idx }}">{{ full | escape }}</span>
+        <button class="sub" data-from="full-{{ idx }}">複製</button>
+      </div>
     </div>
-    <div class="row">
-      <span class="label">完整網址</span>
-      <span class="url long" id="full-{{ idx }}">{{ full | escape }}</span>
-      <button class="sub" data-from="full-{{ idx }}">複製</button>
-    </div>
-  </div>
-      {% endfor %}
-    {% endif %}
+        {% endfor %}
+      {% endif %}
+    {% endfor %}
+  </details>
   {% endfor %}
 
   {% assign known = site.data.go_channels | map: "label" %}
@@ -91,6 +126,16 @@ title: 短網址一覽
   {% if idx == 0 and orphans == "" %}<p class="empty">目前還沒有短網址。</p>{% endif %}
 </div>
 <script>
+// 依課程的「報名截止日」顯示 報名中／已截止（每次打開頁面即時判斷）
+(function(){
+  var today = new Date(); today.setHours(0,0,0,0);
+  document.querySelectorAll('details.camp[data-signup-end]').forEach(function(el){
+    var d = el.getAttribute('data-signup-end'); if (!d) return;
+    if (new Date(d + 'T23:59:59') < today) {
+      var b = el.querySelector('.status'); if (b) { b.textContent = '已截止'; b.classList.add('ended'); }
+    }
+  });
+})();
 document.querySelectorAll('button[data-from]').forEach(function(btn){
   btn.addEventListener('click', function(){
     var text = document.getElementById(btn.getAttribute('data-from')).textContent;
